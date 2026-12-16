@@ -1,24 +1,23 @@
 services:
   - type: web
-    name: portfolio-site
-    runtime: static
-    buildCommand: npm ci --prefix parallax-portfolio && npm run build:render
-    staticPublishPath: ./render-dist
-    routes:
-      - type: rewrite
-        source: /social-media
-        destination: /index.html
-      - type: rewrite
-        source: /social-media/*
-        destination: /index.html
-      - type: rewrite
-        source: /portfolio
-        destination: /portfolio/index.html
-      - type: rewrite
-        source: /portfolio/*
-        destination: /portfolio/index.html
+    name: portfolio-cms
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
     envVars:
-      - key: VITE_API_URL
+      - key: MONGODB_URI
         sync: false
-      - key: VITE_STORAGE_URL
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
         sync: false

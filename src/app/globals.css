@@ -1,0 +1,281 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   THEME 2 (DEFAULT): MINIMAL WHITE & CLEAN — Light & Dark Modes
+   ========================================================================== */
+:root,
+[data-theme='minimal-white'][data-mode='light'] {
+  --theme-bg: #FFFFFF;
+  --theme-surface: #F7F8FA;
+  --theme-surface-2: #EEF1F6;
+  --theme-primary: #2563EB;
+  --theme-secondary: #64748B;
+  --theme-accent: #2563EB;
+  --theme-text: #171717;
+  --theme-muted: #64748B;
+  --theme-border: #E5E7EB;
+  --theme-border-strong: #CBD5E1;
+  --theme-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  --theme-btn-text: #FFFFFF;
+  --theme-radius: 0.75rem;
+  --theme-grid-color: rgba(15, 23, 42, 0.03);
+}
+
+[data-theme='minimal-white'][data-mode='dark'] {
+  --theme-bg: #111317;
+  --theme-surface: #181B21;
+  --theme-surface-2: #22262F;
+  --theme-primary: #3B82F6;
+  --theme-secondary: #94A3B8;
+  --theme-accent: #3B82F6;
+  --theme-text: #F8FAFC;
+  --theme-muted: #94A3B8;
+  --theme-border: rgba(255, 255, 255, 0.1);
+  --theme-border-strong: rgba(255, 255, 255, 0.22);
+  --theme-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --theme-btn-text: #FFFFFF;
+  --theme-radius: 0.75rem;
+  --theme-grid-color: rgba(255, 255, 255, 0.03);
+}
+
+/* ==========================================================================
+   THEME 1: DARK FUTURISTIC — Dark & Light Modes
+   ========================================================================== */
+[data-theme='dark-futuristic'],
+[data-theme='dark-futuristic'][data-mode='dark'] {
+  --theme-bg: #07090F;
+  --theme-surface: #101522;
+  --theme-surface-2: #161D2F;
+  --theme-primary: #12E6E8;
+  --theme-secondary: #7C8CFF;
+  --theme-accent: #12E6E8;
+  --theme-text: #F5F7FF;
+  --theme-muted: #98A3B8;
+  --theme-border: rgba(18, 230, 232, 0.16);
+  --theme-border-strong: rgba(18, 230, 232, 0.38);
+  --theme-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --theme-btn-text: #041014;
+  --theme-radius: 1rem;
+  --theme-grid-color: rgba(18, 230, 232, 0.045);
+}
+
+[data-theme='dark-futuristic'][data-mode='light'] {
+  --theme-bg: #F1F6FA;
+  --theme-surface: #FFFFFF;
+  --theme-surface-2: #E4EEF5;
+  --theme-primary: #0891B2;
+  --theme-secondary: #4F46E5;
+  --theme-accent: #0891B2;
+  --theme-text: #0F172A;
+  --theme-muted: #475569;
+  --theme-border: rgba(8, 145, 178, 0.2);
+  --theme-border-strong: rgba(8, 145, 178, 0.42);
+  --theme-shadow: 0 12px 32px rgba(8, 145, 178, 0.08);
+  --theme-btn-text: #FFFFFF;
+  --theme-radius: 1rem;
+  --theme-grid-color: rgba(8, 145, 178, 0.05);
+}
+
+/* ==========================================================================
+   THEME 3: COLORFUL GRADIENTS — Dark & Light Modes
+   ========================================================================== */
+[data-theme='dark-gradients'],
+[data-theme='dark-gradients'][data-mode='dark'] {
+  --theme-bg: #090814;
+  --theme-surface: #151329;
+  --theme-surface-2: #1E1B3A;
+  --theme-primary: #A855F7;
+  --theme-secondary: #EC4899;
+  --theme-accent: #06B6D4;
+  --theme-text: #FFFFFF;
+  --theme-muted: #B4B0D0;
+  --theme-border: rgba(168, 85, 247, 0.26);
+  --theme-border-strong: rgba(236, 72, 153, 0.48);
+  --theme-shadow: 0 24px 60px rgba(10, 6, 30, 0.65);
+  --theme-btn-text: #FFFFFF;
+  --theme-radius: 1.25rem;
+  --theme-grid-color: rgba(168, 85, 247, 0.05);
+}
+
+[data-theme='dark-gradients'][data-mode='light'] {
+  --theme-bg: #FAF7FF;
+  --theme-surface: #FFFFFF;
+  --theme-surface-2: #F3ECFF;
+  --theme-primary: #9333EA;
+  --theme-secondary: #DB2777;
+  --theme-accent: #0891B2;
+  --theme-text: #1A1033;
+  --theme-muted: #6B5E8A;
+  --theme-border: rgba(147, 51, 234, 0.18);
+  --theme-border-strong: rgba(219, 39, 119, 0.38);
+  --theme-shadow: 0 18px 42px rgba(147, 51, 234, 0.1);
+  --theme-btn-text: #FFFFFF;
+  --theme-radius: 1.25rem;
+  --theme-grid-color: rgba(147, 51, 234, 0.04);
+}
+
+/* ==========================================================================
+   THEME 4: 3D NEURAL PARALLAX — Dark & Light Modes
+   ========================================================================== */
+[data-theme='parallax-3d'],
+[data-theme='parallax-3d'][data-mode='dark'] {
+  --theme-bg: #03050A;
+  --theme-surface: #0B1120;
+  --theme-surface-2: #111A2E;
+  --theme-primary: #00F2FF;
+  --theme-secondary: #8B5CF6;
+  --theme-accent: #EC4899;
+  --theme-text: #F8FAFC;
+  --theme-muted: #94A3B8;
+  --theme-border: rgba(0, 242, 255, 0.18);
+  --theme-border-strong: rgba(139, 92, 246, 0.45);
+  --theme-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --theme-btn-text: #030712;
+  --theme-radius: 1rem;
+  --theme-grid-color: rgba(0, 242, 255, 0.04);
+}
+
+[data-theme='parallax-3d'][data-mode='light'] {
+  --theme-bg: #F3F8FC;
+  --theme-surface: #FFFFFF;
+  --theme-surface-2: #E6F0F8;
+  --theme-primary: #0284C7;
+  --theme-secondary: #7C3AED;
+  --theme-accent: #DB2777;
+  --theme-text: #0F172A;
+  --theme-muted: #475569;
+  --theme-border: rgba(2, 132, 199, 0.2);
+  --theme-border-strong: rgba(124, 58, 237, 0.38);
+  --theme-shadow: 0 16px 38px rgba(2, 132, 199, 0.09);
+  --theme-btn-text: #FFFFFF;
+  --theme-radius: 1rem;
+  --theme-grid-color: rgba(2, 132, 199, 0.045);
+}
+
+[data-radius='sharp'] {
+  --theme-radius: 0.25rem;
+}
+
+[data-radius='pill'] {
+  --theme-radius: 1.75rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Theme 1: Technical grid + cyan radial atmosphere */
+[data-theme='dark-futuristic'][data-effects='on'] .theme-backdrop {
+  background-image:
+    radial-gradient(circle at 75% 15%, rgba(18, 230, 232, 0.14), transparent 45%),
+    radial-gradient(circle at 15% 80%, rgba(124, 140, 255, 0.12), transparent 45%),
+    linear-gradient(to right, var(--theme-grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--theme-grid-color) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Theme 2: Clean editorial paper wash */
+[data-theme='minimal-white'][data-effects='on'] .theme-backdrop {
+  background-image:
+    radial-gradient(circle at 80% 0%, rgba(37, 99, 235, 0.06), transparent 40%),
+    linear-gradient(to bottom, rgba(247, 248, 250, 0.8), rgba(255, 255, 255, 1));
+}
+
+/* Theme 3: Vibrant aurora gradient atmosphere */
+[data-theme='dark-gradients'][data-effects='on'] .theme-backdrop {
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.24), transparent 42%),
+    radial-gradient(circle at 82% 25%, rgba(236, 72, 153, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.16), transparent 48%);
+}
+
+/* Theme-aware cards */
+.theme-card {
+  background-color: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--theme-radius);
+  box-shadow: var(--theme-shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+[data-theme='dark-futuristic'][data-mode='dark'] .theme-card {
+  background: linear-gradient(180deg, rgba(16, 21, 34, 0.92), rgba(10, 14, 24, 0.95));
+  backdrop-filter: blur(14px);
+}
+
+[data-theme='dark-futuristic'] .theme-card:hover {
+  border-color: var(--theme-border-strong);
+  box-shadow: 0 0 32px rgba(18, 230, 232, 0.14);
+}
+
+[data-theme='minimal-white'] .theme-card:hover {
+  border-color: var(--theme-border-strong);
+}
+
+[data-theme='dark-gradients'][data-mode='dark'] .theme-card {
+  background: linear-gradient(145deg, rgba(21, 19, 41, 0.92), rgba(30, 27, 58, 0.85));
+  backdrop-filter: blur(16px);
+}
+
+[data-theme='dark-gradients'] .theme-card:hover {
+  border-color: var(--theme-border-strong);
+  box-shadow: 0 0 36px rgba(236, 72, 153, 0.2);
+}
+
+[data-theme='parallax-3d'][data-mode='dark'] .theme-card {
+  background: linear-gradient(160deg, rgba(11, 17, 32, 0.84), rgba(3, 5, 10, 0.9));
+  backdrop-filter: blur(18px);
+}
+
+[data-theme='parallax-3d'] .theme-card:hover {
+  border-color: var(--theme-border-strong);
+  box-shadow: 0 0 34px rgba(0, 242, 255, 0.18);
+}
+
+/* Theme primary button */
+.theme-btn-primary {
+  background: var(--theme-primary);
+  color: var(--theme-btn-text);
+  border-radius: var(--theme-radius);
+  font-weight: 600;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme='dark-gradients'] .theme-btn-primary {
+  background: linear-gradient(135deg, #A855F7, #EC4899, #06B6D4);
+  color: #FFFFFF;
+}
+
+.theme-btn-primary:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.theme-btn-secondary {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border: 1px solid var(--theme-border-strong);
+  border-radius: var(--theme-radius);
+  font-weight: 600;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+}
