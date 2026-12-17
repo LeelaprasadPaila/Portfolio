@@ -25,7 +25,6 @@ export default async function GatewayPage() {
       location={home.location}
       profileImageUrl={home.profileImageUrl}
       contactEmail={settings.contactEmail || 'pailaleelaprasad@gmail.com'}
-      defaultExperience={expSettings.defaultExperience}
       availableExperiences={expSettings.availableExperiences}
       socials={socials}
     />
