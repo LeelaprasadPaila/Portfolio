@@ -4,5 +4,5 @@ import { createCollectionHandlers } from '@/lib/apiHelpers';
 export const { GET, POST } = createCollectionHandlers({
   model: Project,
   hasSlug: true,
-  revalidatePaths: ['/', '/portfolio'],
+  revalidatePaths: ['/', '/portfolio', '/professional', '/business', '/personal'],
 });

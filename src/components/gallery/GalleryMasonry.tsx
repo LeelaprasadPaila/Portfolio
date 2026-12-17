@@ -119,7 +119,7 @@ export function GalleryMasonry({ images }: { images: GalleryItem[] }) {
           </button>
 
           <div
-            className="max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#0b101b]"
+            className="theme-modal max-h-[90vh] max-w-4xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <img
@@ -127,13 +127,13 @@ export function GalleryMasonry({ images }: { images: GalleryItem[] }) {
               alt={activeItem.title}
               className="max-h-[75vh] w-full object-contain bg-black"
             />
-            <div className="flex items-center justify-between gap-4 p-4 text-white">
+            <div className="flex items-center justify-between gap-4 p-4 text-theme-text">
               <div>
                 <h4 className="font-display text-lg font-bold">{activeItem.title}</h4>
-                {activeItem.caption && <p className="text-xs text-slate-300">{activeItem.caption}</p>}
+                {activeItem.caption && <p className="text-xs text-theme-muted">{activeItem.caption}</p>}
               </div>
               {activeItem.location && (
-                <span className="inline-flex items-center gap-1 font-mono text-xs text-cyan-300 shrink-0">
+                <span className="inline-flex items-center gap-1 font-mono text-xs text-theme-primary shrink-0">
                   <MapPin className="h-3.5 w-3.5" />
                   {activeItem.location}
                 </span>

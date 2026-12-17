@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Save, CheckCircle2, AlertCircle, Upload } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Save, CheckCircle2, AlertCircle, Upload, RotateCcw, X } from 'lucide-react';
 import type { FieldDef } from './CrudManager';
 
 interface SingletonEditorProps {
@@ -21,14 +21,31 @@ export function SingletonEditor({
 }: SingletonEditorProps) {
   const [data, setData] = useState<Record<string, any> | null>(null);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [toast, setToast] = useState<{
+    type: 'success' | 'error';
+    text: string;
+    retryAction?: () => void;
+  } | null>(null);
+
+  const loadConfig = useCallback(async () => {
+    try {
+      const r = await fetch(endpoint);
+      const res = await r.json();
+      if (!r.ok) throw new Error(res.error || 'Failed to load configuration');
+      setData(res[responseKey] || {});
+    } catch (err) {
+      setData({});
+      setToast({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to load configuration',
+        retryAction: loadConfig,
+      });
+    }
+  }, [endpoint, responseKey]);
 
   useEffect(() => {
-    fetch(endpoint)
-      .then((r) => r.json())
-      .then((res) => setData(res[responseKey] || {}))
-      .catch(() => setData({}));
-  }, [endpoint, responseKey]);
+    loadConfig();
+  }, [loadConfig]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +66,7 @@ export function SingletonEditor({
       setToast({
         type: 'error',
         text: err instanceof Error ? err.message : 'Save failed',
+        retryAction: () => handleSave({ preventDefault: () => {} } as React.FormEvent),
       });
     } finally {
       setSaving(false);
@@ -56,12 +74,23 @@ export function SingletonEditor({
   };
 
   const handleUpload = async (fieldKey: string, file: File) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    const res = await fetch('/api/media', { method: 'POST', body: fd });
-    const json = await res.json();
-    if (res.ok && json.url) {
+    setToast(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/media', { method: 'POST', body: fd });
+      const json = await res.json();
+      if (!res.ok || !json.url) {
+        throw new Error(json.error || `Failed to upload ${file.name}`);
+      }
       setData((prev) => ({ ...(prev || {}), [fieldKey]: json.url }));
+      setToast({ type: 'success', text: `Uploaded "${file.name}" successfully.` });
+    } catch (err) {
+      setToast({
+        type: 'error',
+        text: err instanceof Error ? err.message : `Upload failed (${file.name})`,
+        retryAction: () => handleUpload(fieldKey, file),
+      });
     }
   };
 
@@ -78,18 +107,40 @@ export function SingletonEditor({
 
       {toast && (
         <div
-          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs ${
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
             toast.type === 'success'
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
               : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
           }`}
         >
-          {toast.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4" />
-          ) : (
-            <AlertCircle className="h-4 w-4" />
-          )}
-          <span>{toast.text}</span>
+          <div className="flex items-center gap-2">
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0" />
+            )}
+            <span>{toast.text}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {toast.retryAction && (
+              <button
+                type="button"
+                onClick={toast.retryAction}
+                className="inline-flex items-center gap-1 rounded-lg border border-current/30 bg-white/10 px-2.5 py-1 text-[11px] font-semibold hover:bg-white/20"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Retry</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="rounded p-0.5 opacity-70 hover:opacity-100"
+              aria-label="Dismiss notification"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       )}
 

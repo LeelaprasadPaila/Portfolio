@@ -79,7 +79,7 @@ export function CertificationsGrid({ certificates }: { certificates: CertItem[] 
               <button
                 type="button"
                 onClick={() => setPreviewCert(cert)}
-                className="group aspect-[16/10] w-full overflow-hidden bg-theme-surface-2 text-left"
+                className="group aspect-[16/10] w-full overflow-hidden bg-theme-surface2 text-left"
               >
                 <img
                   src={cert.imageUrl}
@@ -165,13 +165,13 @@ export function CertificationsGrid({ certificates }: { certificates: CertItem[] 
           onClick={() => setPreviewCert(null)}
         >
           <div
-            className="relative max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#0b101b] text-white"
+            className="theme-modal relative max-w-4xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setPreviewCert(null)}
-              className="absolute right-3 top-3 rounded-full bg-black/60 p-2 text-white hover:bg-black"
+              className="absolute right-3 top-3 rounded-full bg-black/70 p-2 text-white hover:bg-black"
               aria-label="Close certificate preview"
             >
               <X className="h-5 w-5" />
@@ -183,8 +183,8 @@ export function CertificationsGrid({ certificates }: { certificates: CertItem[] 
             />
             <div className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
-                <h4 className="font-display text-base font-bold">{previewCert.title}</h4>
-                <p className="text-xs text-slate-300">
+                <h4 className="font-display text-base font-bold text-theme-text">{previewCert.title}</h4>
+                <p className="text-xs text-theme-muted">
                   {previewCert.issuer} {previewCert.issueDate ? `· ${previewCert.issueDate}` : ''}
                 </p>
               </div>
@@ -193,7 +193,7 @@ export function CertificationsGrid({ certificates }: { certificates: CertItem[] 
                   href={previewCert.credentialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-3 py-1.5 text-xs font-bold text-slate-950"
+                  className="theme-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
                 >
                   <span>Verify Credential</span>
                   <ExternalLink className="h-3.5 w-3.5" />

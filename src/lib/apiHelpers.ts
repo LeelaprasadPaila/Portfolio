@@ -145,11 +145,21 @@ export function createItemHandlers({
     try {
       await connectDB();
       const { id } = await context.params;
-      const body = await req.json();
-      const updated = await model.findByIdAndUpdate(id, body, {
-        new: true,
-        runValidators: true,
-      });
+      const rawBody = await req.json();
+      const cleanBody = { ...rawBody };
+      delete cleanBody._id;
+      delete cleanBody.__v;
+      delete cleanBody.createdAt;
+      delete cleanBody.updatedAt;
+
+      const updated = await model.findByIdAndUpdate(
+        id,
+        { $set: cleanBody },
+        {
+          new: true,
+          runValidators: false,
+        }
+      );
 
       if (!updated) {
         return NextResponse.json({ error: 'Not found' }, { status: 404 });

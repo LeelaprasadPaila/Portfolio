@@ -20,6 +20,11 @@ const config: Config = {
           text: 'var(--theme-text)',
           muted: 'var(--theme-muted)',
           border: 'var(--theme-border)',
+          borderStrong: 'var(--theme-border-strong)',
+          success: 'var(--theme-success)',
+          warning: 'var(--theme-warning)',
+          error: 'var(--theme-error)',
+          info: 'var(--theme-info)',
         },
       },
       fontFamily: {

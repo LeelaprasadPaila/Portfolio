@@ -3,5 +3,5 @@ import { createCollectionHandlers } from '@/lib/apiHelpers';
 
 export const { GET, POST } = createCollectionHandlers({
   model: Certification,
-  revalidatePaths: ['/', '/skills-experience', '/achievements'],
+  revalidatePaths: ['/', '/certifications', '/professional', '/business', '/skills-experience', '/achievements'],
 });

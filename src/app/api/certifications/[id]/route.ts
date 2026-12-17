@@ -3,5 +3,5 @@ import { createItemHandlers } from '@/lib/apiHelpers';
 
 export const { GET, PUT, DELETE } = createItemHandlers({
   model: Certification,
-  revalidatePaths: ['/', '/skills-experience', '/achievements'],
+  revalidatePaths: ['/', '/certifications', '/professional', '/business', '/skills-experience', '/achievements'],
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Pencil, Trash2, Search, X, Upload, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, X, Upload, CheckCircle2, AlertCircle, RotateCcw, ArrowUp, ArrowDown, FolderOpen } from 'lucide-react';
 
 export interface FieldDef {
   key: string;
@@ -40,17 +40,30 @@ export function CrudManager({
   const [editing, setEditing] = useState<Record<string, any> | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [toast, setToast] = useState<{
+    type: 'success' | 'error';
+    text: string;
+    retryAction?: () => void;
+  } | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [mediaPickerKey, setMediaPickerKey] = useState<string | null>(null);
+  const [mediaAssets, setMediaAssets] = useState<Array<{ _id: string; filename: string; url: string; category?: string }>>([]);
+  const [mediaQuery, setMediaQuery] = useState('');
+  const [reordering, setReordering] = useState(false);
 
   const loadItems = async () => {
     setLoading(true);
     try {
       const res = await fetch(`${endpoint}?all=true&limit=100`);
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load items');
       setItems(Array.isArray(data.items) ? data.items : []);
-    } catch {
-      setToast({ type: 'error', text: 'Failed to load items.' });
+    } catch (err) {
+      setToast({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to load items.',
+        retryAction: loadItems,
+      });
     } finally {
       setLoading(false);
     }
@@ -98,6 +111,7 @@ export function CrudManager({
       setToast({
         type: 'error',
         text: err instanceof Error ? err.message : 'Save failed',
+        retryAction: () => handleSave({ preventDefault: () => {} } as React.FormEvent),
       });
     } finally {
       setSaving(false);
@@ -115,6 +129,7 @@ export function CrudManager({
       setToast({
         type: 'error',
         text: err instanceof Error ? err.message : 'Delete failed',
+        retryAction: () => handleDelete(id),
       });
     }
   };
@@ -128,24 +143,93 @@ export function CrudManager({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload failed');
       setEditing((prev) => (prev ? { ...prev, [fieldKey]: data.url } : prev));
+      setToast({ type: 'success', text: `Uploaded "${file.name}" to Cloudinary.` });
     } catch (err) {
       setToast({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Image upload failed',
+        text: err instanceof Error ? err.message : `Image upload failed (${file.name})`,
+        retryAction: () => handleImageUpload(fieldKey, file),
       });
     } finally {
       setUploadingKey(null);
     }
   };
 
+  const openMediaPicker = async (fieldKey: string) => {
+    setMediaPickerKey(fieldKey);
+    try {
+      const res = await fetch('/api/media');
+      const data = await res.json();
+      setMediaAssets(Array.isArray(data.items) ? data.items : []);
+    } catch {
+      setMediaAssets([]);
+    }
+  };
+
+  const handleMoveOrder = async (index: number, direction: -1 | 1) => {
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= filtered.length || reordering) return;
+    const current = filtered[index];
+    const neighbor = filtered[targetIdx];
+    const currentOrder = typeof current.sortOrder === 'number' ? current.sortOrder : index + 1;
+    const neighborOrder = typeof neighbor.sortOrder === 'number' ? neighbor.sortOrder : targetIdx + 1;
+
+    const nextCurrentOrder = currentOrder === neighborOrder ? targetIdx + 1 : neighborOrder;
+    const nextNeighborOrder = currentOrder === neighborOrder ? index + 1 : currentOrder;
+
+    setReordering(true);
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch(`${endpoint}/${current._id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sortOrder: nextCurrentOrder }),
+        }),
+        fetch(`${endpoint}/${neighbor._id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sortOrder: nextNeighborOrder }),
+        }),
+      ]);
+      if (!r1.ok || !r2.ok) throw new Error('Reorder failed');
+      setToast({
+        type: 'success',
+        text: `Moved "${current[primaryField] || 'Item'}" ${direction === -1 ? 'up' : 'down'}.`,
+      });
+      await loadItems();
+    } catch (err) {
+      setToast({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Reorder failed',
+        retryAction: () => handleMoveOrder(index, direction),
+      });
+    } finally {
+      setReordering(false);
+    }
+  };
+
   const togglePublish = async (item: any) => {
     const nextStatus = item.status === 'published' ? 'draft' : 'published';
-    await fetch(`${endpoint}/${item._id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: nextStatus }),
-    });
-    await loadItems();
+    try {
+      const res = await fetch(`${endpoint}/${item._id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Status update failed');
+      setToast({
+        type: 'success',
+        text: `"${item[primaryField] || 'Item'}" marked as ${nextStatus}.`,
+      });
+      await loadItems();
+    } catch (err) {
+      setToast({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to update status',
+        retryAction: () => togglePublish(item),
+      });
+    }
   };
 
   return (
@@ -173,18 +257,40 @@ export function CrudManager({
 
       {toast && (
         <div
-          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs ${
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
             toast.type === 'success'
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
               : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
           }`}
         >
-          {toast.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4" />
-          ) : (
-            <AlertCircle className="h-4 w-4" />
-          )}
-          <span>{toast.text}</span>
+          <div className="flex items-center gap-2">
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0" />
+            )}
+            <span>{toast.text}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {toast.retryAction && (
+              <button
+                type="button"
+                onClick={toast.retryAction}
+                className="inline-flex items-center gap-1 rounded-lg border border-current/30 bg-white/10 px-2.5 py-1 text-[11px] font-semibold hover:bg-white/20"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Retry</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="rounded p-0.5 opacity-70 hover:opacity-100"
+              aria-label="Dismiss notification"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -226,6 +332,7 @@ export function CrudManager({
         <table className="w-full text-left text-xs">
           <thead className="border-b border-white/10 bg-[#0b101b] font-mono text-[10px] uppercase tracking-wider text-slate-400">
             <tr>
+              <th className="w-20 px-3 py-3">Order</th>
               <th className="px-4 py-3">Item</th>
               {secondaryField && <th className="px-4 py-3">Details</th>}
               {hasStatus && <th className="px-4 py-3">Status</th>}
@@ -235,19 +342,41 @@ export function CrudManager({
           <tbody className="divide-y divide-white/10">
             {loading ? (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-slate-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
                   Loading records...
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-slate-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
                   No records found.
                 </td>
               </tr>
             ) : (
-              filtered.map((item) => (
+              filtered.map((item, idx) => (
                 <tr key={item._id} className="hover:bg-white/[0.02]">
+                  <td className="px-3 py-3">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={idx === 0 || reordering}
+                        onClick={() => handleMoveOrder(idx, -1)}
+                        className="rounded border border-white/10 p-1 text-slate-400 hover:border-cyan-400 hover:text-cyan-300 disabled:opacity-30"
+                        aria-label="Move up"
+                      >
+                        <ArrowUp className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === filtered.length - 1 || reordering}
+                        onClick={() => handleMoveOrder(idx, 1)}
+                        className="rounded border border-white/10 p-1 text-slate-400 hover:border-cyan-400 hover:text-cyan-300 disabled:opacity-30"
+                        aria-label="Move down"
+                      >
+                        <ArrowDown className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </td>
                   <td className="px-4 py-3 font-semibold text-white">
                     {String(item[primaryField] || 'Untitled')}
                   </td>
@@ -435,6 +564,14 @@ export function CrudManager({
                             }}
                           />
                         </label>
+                        <button
+                          type="button"
+                          onClick={() => openMediaPicker(field.key)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
+                        >
+                          <FolderOpen className="h-3.5 w-3.5 text-cyan-300" />
+                          <span>Pick Cloudinary</span>
+                        </button>
                       </div>
                       {val && (
                         <img
@@ -487,6 +624,66 @@ export function CrudManager({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Cloudinary Media Picker Modal */}
+      {mediaPickerKey && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setMediaPickerKey(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl border border-white/15 bg-[#0B101D] p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h4 className="font-display text-base font-bold text-white">
+                Pick Image from Cloudinary Media Library
+              </h4>
+              <button
+                type="button"
+                onClick={() => setMediaPickerKey(null)}
+                className="rounded-lg p-1 text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <input
+              type="text"
+              value={mediaQuery}
+              onChange={(e) => setMediaQuery(e.target.value)}
+              placeholder="Search filename or section..."
+              className="w-full rounded-xl border border-white/10 bg-[#050810] px-3 py-2 text-xs text-white"
+            />
+            <div className="grid flex-1 gap-3 overflow-y-auto sm:grid-cols-3 md:grid-cols-4">
+              {mediaAssets
+                .filter(
+                  (m) =>
+                    !mediaQuery.trim() ||
+                    m.filename.toLowerCase().includes(mediaQuery.toLowerCase()) ||
+                    (m.category || '').toLowerCase().includes(mediaQuery.toLowerCase())
+                )
+                .map((m) => (
+                  <button
+                    key={m._id}
+                    type="button"
+                    onClick={() => {
+                      setEditing((prev) =>
+                        prev ? { ...prev, [mediaPickerKey]: m.url } : prev
+                      );
+                      setMediaPickerKey(null);
+                    }}
+                    className="group overflow-hidden rounded-xl border border-white/10 bg-[#050810] text-left hover:border-cyan-400"
+                  >
+                    <img src={m.url} alt={m.filename} className="h-24 w-full object-cover" />
+                    <p className="truncate p-2 text-[11px] font-medium text-slate-200 group-hover:text-cyan-300">
+                      {m.filename}
+                    </p>
+                  </button>
+                ))}
+            </div>
           </div>
         </div>
       )}

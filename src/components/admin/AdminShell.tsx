@@ -254,7 +254,7 @@ export function AdminShell({
       {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="w-68">{sidebarContent}</div>
+          <div className="w-72 max-w-[85vw]">{sidebarContent}</div>
           <div
             className="flex-1 bg-black/75 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}

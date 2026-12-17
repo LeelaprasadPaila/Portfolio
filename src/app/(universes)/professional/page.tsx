@@ -34,6 +34,7 @@ export default async function ProfessionalUniversePage() {
     <div
       data-theme="minimal-white"
       data-mode="light"
+      data-universe="professional"
       className="min-h-screen bg-white text-[#141414]"
       style={{ fontFamily: 'var(--font-inter), sans-serif' }}
     >
